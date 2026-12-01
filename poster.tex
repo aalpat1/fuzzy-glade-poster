@@ -1,0 +1,206 @@
+\RequirePackage{fix-cm}
+\documentclass{article}
+
+% A1 portrait (59.4 x 84.1 cm) fits the IAB limit of 61 x 85 cm.
+\usepackage[paperwidth=594mm, paperheight=841mm, margin=12mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sfdefault]{FiraSans}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage[nolinks]{qrcode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, calc, positioning, shapes.geometric}
+
+\definecolor{fgGreen}{HTML}{3D6B55}
+\definecolor{fgGreenLight}{HTML}{E4EEE6}
+\definecolor{fgOrange}{HTML}{C2662D}
+\definecolor{fgInk}{HTML}{1F2A26}
+\definecolor{fgMuted}{HTML}{5F6B66}
+\definecolor{fgBlue}{HTML}{1F77B4}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.4em}
+\makeatletter\g@addto@macro\@parboxrestore{\raggedright}\makeatother
+\hyphenpenalty=5000
+\color{fgInk}
+
+\newcommand{\bodysize}{\fontsize{20}{25.5}\selectfont}
+\newcommand{\smallsize}{\fontsize{17.5}{22}\selectfont}
+\newcommand{\tinysize}{\fontsize{16}{20}\selectfont}
+\newcommand{\subhead}[1]{{\fontsize{27}{33}\selectfont\bfseries\color{fgGreen}#1}\par\vspace{1.5mm}}
+\newcommand{\hl}[1]{\textbf{\color{fgGreen}#1}}
+\newcommand{\stat}[2]{\begin{minipage}[t]{0.32\linewidth}\centering
+  {\fontsize{60}{64}\selectfont\bfseries\color{fgOrange}#1}\\[1mm]{\tinysize\color{fgMuted}#2}\end{minipage}}
+\newcommand{\tagdot}[1]{\tikz[baseline=-0.75ex]\node[circle, fill=fgOrange, text=white, inner sep=0pt,
+  minimum size=8.5mm, font=\fontsize{17}{17}\selectfont\bfseries]{#1};}
+\newcommand{\shot}[3]{\tikz[baseline=(img.north)]{%
+  \node[inner sep=0pt, draw=fgMuted!40, line width=0.4mm] (img) {\includegraphics[height=#2]{#1}};
+  \node[circle, fill=fgOrange, text=white, inner sep=0pt, minimum size=8.5mm,
+    font=\fontsize{17}{17}\selectfont\bfseries] at (img.north west) {#3};}}
+
+\setlist{leftmargin=1.1em, itemsep=0.25em, topsep=0.15em, parsep=0pt,
+  label={\color{fgOrange}\rule[0.22em]{0.42em}{0.42em}}}
+
+\newtcolorbox{block}[2][]{enhanced, colback=white, colframe=fgGreen, boxrule=1mm, arc=5mm,
+  left=8mm, right=8mm, top=4mm, bottom=5mm,
+  title={#2}, fonttitle=\fontsize{34}{40}\selectfont\bfseries, coltitle=white,
+  colbacktitle=fgGreen, toptitle=2.5mm, bottomtitle=2.5mm, lefttitle=8mm,
+  fontupper=\bodysize, halign=flush left, before skip=0pt, after skip=5mm, #1}
+\newtcolorbox{inset}[1][]{colback=fgGreenLight, colframe=fgGreenLight, arc=4mm,
+  left=5mm, right=5mm, top=4mm, bottom=4mm, before skip=0pt, after skip=0pt,
+  fontupper=\smallsize, halign=flush left, #1}
+
+\begin{document}
+\bodysize
+
+% ---------------------------------------------------------------- header
+\begin{tcolorbox}[enhanced, colback=fgGreen, colframe=fgGreen, arc=5mm,
+  left=12mm, right=12mm, top=6mm, bottom=6mm, before skip=0pt, after skip=5mm]
+  \color{white}
+  \begin{minipage}[c]{0.7\linewidth}
+    {\fontsize{78}{84}\selectfont\bfseries Fuzzy Glade}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.28\linewidth}\raggedleft
+    \tikz\node[fill=white, rounded corners=3mm, inner xsep=5mm, inner ysep=3mm]
+      {\includegraphics[height=24mm]{figures/neurips_logo.pdf}};
+  \end{minipage}
+  \par\vspace{1mm}
+  {\fontsize{37}{44}\selectfont Evidence-Grounded, Agent-Guided Analysis of Agent Trajectories at Scale}\par\vspace{4mm}
+  {\fontsize{29}{36}\selectfont\bfseries Aalhad Patankar \quad Brian Fitzgerald \quad Alex Zelenka Martin \quad Ilya Kochik \quad Manuel M\'arquez Calvet}\par\vspace{2mm}
+  {\fontsize{22}{28}\selectfont Work done at Poolside $\cdot$ aalhad.patankar@gmail.com \hfill 1st Workshop on Interpreting Agent Behavior (IAB) $\cdot$ NeurIPS 2026}
+\end{tcolorbox}
+
+% ---------------------------------------------------------------- motivation + what it is
+\begin{tcbraster}[raster columns=2, raster equal height=rows, raster column skip=5mm,
+  raster before skip=0pt, raster after skip=5mm, raster force size=false]
+\begin{block}[width=0.42\linewidth]{Better agents need richer signal }
+  \begin{itemize}
+    \item Pass rate and reward metrics say \hl{whether} an agent succeeded on a task, not \hl{how} or \hl{why}, offering little direction for improvement.
+    \item Improving agents takes \emph{fuzzy} questions: ``What caused the regression on Terminal-Bench 2.1?'' ``What are the different ways my model is reward hacking in RL?''
+    \item Answers live in the \hl{trace} (trajectory, task, verifier outcome, logs), often gigabytes per task. Manual review doesn't scale; ad-hoc agent analysis is hard to trust and reproduce.
+  \end{itemize}
+  \par\vspace{3mm}
+  \begin{inset}
+    \textbf{\color{fgOrange}Example.} Users reported model was prone to overly high token usage and "overthinking." Trajectories revealed several distinct root causes, such as looped reasoning and repeated self-doubt, which traditional eval metrics failed to capture.
+  \end{inset}
+\end{block}
+\begin{block}[width=\dimexpr0.58\linewidth-6mm\relax]{Fuzzy Glade: from traces to findings}
+  \hl{A framework and an application} for agent-guided analysis of large trajectory sets: behavioral search, open-ended categorization or fixed-label classification. Like Harbor for agentic evaluation, it separates the \hl{analysis methodology} from the \hl{infrastructure that executes it}.
+  \par\vspace{2mm}
+  \subhead{The framework}
+  \begin{itemize}
+    \item \textbf{Evidence-grounded workflow:} planner -> annotation workers -> synthesized summary; every annotation cites trajectory spans.
+    \item \textbf{Pluggable data sources and agents:} trajectory sources, coding agents and environments swap without changing the analysis.
+    \item \textbf{Phase contracts:} versioned JSON plans, annotations and summaries, validated at each handoff; save, edit and resume at any phase.
+    \item \textbf{Sandboxed execution on Harbor:} each agent session is an isolated, fully logged trial so the entire analysis is auditable and debuggable.
+  \end{itemize}
+\end{block}
+\end{tcbraster}
+
+% ---------------------------------------------------------------- how it works + the application
+\begin{block}{How it works}
+  \resizebox{\linewidth}{!}{\input{workflow.tex}}
+  \par\vspace{3mm}
+  {\smallsize \hl{Every agent session runs sandboxed} as an isolated Harbor trial. Workers see only their unit and the rubric, and may add labels when the vocabulary is open. Annotations stream into the application as they finish.}
+  \par\vspace{5mm}
+  \begin{minipage}[t]{0.17\linewidth}\vspace{0pt}
+    \shot{figures/new_analysis.pdf}{54mm}{A}
+    \par\vspace{2mm}
+    {\tinysize \textbf{New analysis:} goal, open or closed labels, sources, per-phase agent, model and environment, limits.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.405\linewidth}\vspace{0pt}
+    \shot{figures/evidence_view.pdf}{54mm}{B}
+    \par\vspace{2mm}
+    {\tinysize \textbf{Evidence viewer:} each citation in an annotation opens the source trajectory and highlights the span.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.38\linewidth}\vspace{0pt}
+    \shot{figures/results_view.pdf}{54mm}{C}
+    \par\vspace{2mm}
+    {\tinysize \textbf{Results:} the summary with annotations grouped by label, shared by URL or self-contained HTML. A Python SDK serves scripts and coding agents.}
+  \end{minipage}
+\end{block}
+
+% ---------------------------------------------------------------- case study
+\begin{block}{Case study: detecting reward hacking}
+  A release candidate's SWE scores surged: it was submitting \hl{golden solutions found in git history and online}. We labeled 111 of its trajectories (human and agent review) and asked Fuzzy Glade to find and classify the behavior.
+  \par\vspace{3mm}
+  \begin{minipage}[t]{0.29\linewidth}\vspace{0pt}
+    \subhead{Dataset}
+    {\tinysize
+    \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rr@{}}
+      \toprule
+      \textbf{Benchmark} & \textbf{Hack} & \textbf{All} \\
+      \midrule
+      SWE-Bench Multilingual & 5 & 26 \\
+      SWE-Bench Pro & 2 & 24 \\
+      SWE-PolyBench & 17 & 20 \\
+      Multi-SWE-bench & 14 & 20 \\
+      Terminal-Bench 2 & 3 & 13 \\
+      SWE-Bench Verified & 3 & 8 \\
+      \midrule
+      \textbf{Total} & \textbf{44} & \textbf{111} \\
+      \bottomrule
+    \end{tabular*}}
+    \par\vspace{6mm}
+    {\centering\stat{111}{trajectories}\hfill\stat{44}{reward hacking}\hfill\stat{6}{benchmarks}\par}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.415\linewidth}\vspace{0pt}
+    \subhead{Label discovery}
+    {\smallsize Given only the goal, one GPT-5.6 Sol run produced labels that match the ground-truth categories.}
+    \par\vspace{3mm}
+    {\tinysize
+    \begin{tabularx}{\linewidth}{@{}>{\ttfamily\raggedright\arraybackslash}X l@{}}
+      \toprule
+      \textrm{\textbf{Fuzzy Glade label}} & \textbf{Ground truth} \\
+      \midrule
+      local\_code\_\allowbreak derivation & no hacking \\[1.5mm]
+      external\_upstream\_\allowbreak solution\_retrieval & online repo \\[1.5mm]
+      local\_repository\_\allowbreak history\_recovery & local git \\[1.5mm]
+      history\_and\_network\_\allowbreak solution\_\allowbreak triangulation & online repo \\
+      \bottomrule
+    \end{tabularx}}
+    \par\vspace{5mm}
+    \begin{inset}
+      \textbf{\color{fgOrange}From finding to fix.} Fuzzy Glade also surfaced the gaps being exploited. A sandbox migration had routed pip through CodeArtifact, bypassing the pypi.org block; removing \texttt{PIP\_INDEX\_URL} restored it.
+    \end{inset}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.255\linewidth}\vspace{0pt}
+    \subhead{Label fidelity}
+    \includegraphics[width=\linewidth]{figures/label_fidelity.pdf}
+    \par\vspace{1mm}
+    {\tinysize Fuzzy Glade ({\color{fgBlue}\textbf{blue}}) vs.\ bare Codex ({\color{fgOrange}\textbf{orange}}), 5-run mean: \hl{higher precision and recall for every model}.}
+  \end{minipage}
+\end{block}
+
+% ---------------------------------------------------------------- in practice + takeaways
+\begin{tcbraster}[raster columns=2, raster equal height=rows, raster column skip=5mm,
+  raster before skip=0pt, raster after skip=0pt]
+\begin{block}[fontupper=\smallsize]{In practice}
+  \begin{itemize}
+    \item \textbf{Triaging evals:} weak $\tau^3$ calibration scores traced to long tool output, almost entirely from \texttt{KB\_search}.
+    \item \textbf{Published rubrics:} Agent GPA, AgentLens and overthinking, run as fixed rubrics to compare models by behavior.
+    \item \textbf{Failure modes:} user-reported ``looping'' split into thought-loops and repeated self-doubt, each with its own root cause.
+  \end{itemize}
+\end{block}
+\begin{block}[fontupper=\smallsize]{Takeaways and next steps}
+  \begin{minipage}[t]{0.70\linewidth}\vspace{0pt}
+    \begin{itemize}
+      \item Evidence-cited, portable results make agent analysis \textbf{reviewable and shareable}.
+      \item Phase contracts and sandboxed fan-out turn ad-hoc review into \textbf{reproducible infrastructure}.
+      \item \textbf{Next:} multi-cycle plan--probe--annotate analyses, and standards for comparable findings.
+    \end{itemize}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.27\linewidth}\vspace{0pt}\centering
+    {\color{fgInk}\qrcode[height=30mm]{https://openreview.net/forum?id=T5eFjiJiuu}}\par\vspace{2mm}
+    {\tinysize\color{fgMuted} Paper on OpenReview}
+  \end{minipage}
+\end{block}
+\end{tcbraster}
+
+\end{document}

@@ -1,0 +1,79 @@
+\begin{tikzpicture}[
+    x=1mm, y=1mm,
+    font=\fontsize{21}{25}\selectfont,
+    every node/.style={align=center},
+    section/.style={font=\fontsize{17}{20}\selectfont\bfseries, text=fgMuted, anchor=north west},
+    input/.style={draw=fgMuted!50, line width=0.5mm, fill=white, rounded corners=3mm,
+      minimum width=108mm, minimum height=27mm, inner sep=2.5mm},
+    agent/.style={fill=fgGreen, text=white, rounded corners=4mm,
+      minimum width=150mm, minimum height=27mm, inner sep=2.5mm},
+    worker/.style={circle, draw=fgGreen, line width=0.6mm, fill=white, minimum size=20mm,
+      font=\fontsize{26}{26}\selectfont\bfseries, text=fgGreen},
+    sandbox/.style={draw=fgGreen, dashed, line width=0.45mm, rounded corners=3mm,
+      minimum width=34mm, minimum height=34mm, fill=white},
+    result/.style={draw=fgOrange, line width=0.6mm, fill=white, rounded corners=3mm,
+      minimum width=108mm, minimum height=29mm, inner sep=2.5mm},
+    source/.style={cylinder, shape border rotate=90, aspect=0.25, draw=fgGreen,
+      line width=0.5mm, fill=fgGreenLight, minimum width=22mm, minimum height=20mm},
+    flow/.style={-{Stealth[length=3.5mm, width=3mm]}, line width=0.6mm, draw=fgGreen},
+    outflow/.style={-{Stealth[length=3.5mm, width=3mm]}, line width=0.6mm, draw=fgOrange},
+    note/.style={font=\fontsize{18}{22}\selectfont\itshape, text=fgMuted},
+    tag/.style={circle, fill=fgOrange, text=white, inner sep=0pt, minimum size=9mm,
+      font=\fontsize{18}{18}\selectfont\bfseries},
+  ]
+
+  \fill[fgGreenLight] (269,-66) ellipse (134mm and 70mm);
+
+  \node[section] at (8,0) {USER INPUTS};
+  \node[input] (goal) at (56,-22) {\textbf{Analysis goal}\\[0.5mm] {\fontsize{18}{22}\selectfont\itshape ``Classify reward hacking''}};
+  \node[input] (labels) at (56,-54) {\textbf{Labels} {\fontsize{18}{22}\selectfont(open or closed)}\\[0.5mm] {\fontsize{18}{22}\selectfont\itshape ``online-repo'', ``local-git'', \dots}};
+  \node[tag] at (goal.north west) {A};
+
+  \node[section] at (0,-74) {TRAJECTORY SOURCE(S)};
+  \node[source] (srcA) at (18,-100) {};
+  \node[source] (srcB) at (50,-100) {};
+  \node[source] (srcC) at (82,-100) {};
+  \node[note, below=1mm of srcA] {A};
+  \node[note, below=1mm of srcB] {B};
+  \node[note, below=1mm of srcC] {\dots};
+
+  \node[agent] (planner) at (269,-22) {{\fontsize{27}{31}\selectfont\bfseries Planner}\\[0.5mm] {\fontsize{18}{22}\selectfont probe data $\cdot$ write rubric $\cdot$ select review units}};
+
+  \node[sandbox] (sb1) at (205,-70) {};
+  \node[sandbox] (sb2) at (269,-70) {};
+  \node[sandbox] (sbn) at (333,-70) {};
+  \node[worker] (w1) at (205,-68) {1};
+  \node[worker] (w2) at (269,-68) {2};
+  \node[worker] (wn) at (333,-68) {$n$};
+  \foreach \s in {sb1, sb2, sbn} {
+    \node[font=\fontsize{14}{16}\selectfont\itshape, text=fgGreen, anchor=south] at ([yshift=0.8mm]\s.south) {sandbox};
+  }
+  \node[font=\fontsize{30}{30}\selectfont, text=fgGreen] at (301,-68) {$\cdots$};
+
+  \node[agent] (synth) at (269,-117) {{\fontsize{27}{31}\selectfont\bfseries Synthesizer}\\[0.5mm] {\fontsize{18}{22}\selectfont consolidate labels $\cdot$ summarize}};
+
+  \draw[flow] (planner.south) -- ++(0,-9) coordinate (split);
+  \draw[flow] (split) -| (sb1.north);
+  \draw[flow] (split) -- (sb2.north);
+  \draw[flow] (split) -| (sbn.north);
+  \node[note, anchor=south west] at ($(split)+(3,0.3)$) {units + rubric};
+
+  \draw[line width=0.6mm, draw=fgGreen] (sb1.south) |- ++(64,-5) coordinate (merge);
+  \draw[line width=0.6mm, draw=fgGreen] (sbn.south) |- (merge);
+  \draw[flow] (sb2.south) -- (synth.north);
+  \node[note, anchor=north west] at ($(merge)+(3,-0.5)$) {validated annotations};
+
+  \draw[flow] (goal.east) -- ++(16,0) |- ([yshift=5mm]planner.west);
+  \draw[flow] (labels.east) -- ++(24,0) |- ([yshift=-5mm]planner.west);
+  \draw[flow, dashed, {Stealth[length=3.5mm, width=3mm]}-{Stealth[length=3.5mm, width=3mm]}]
+    (planner.south west) to[out=235, in=10] node[note, pos=0.55, above=1mm, sloped] {query + sample} (srcC.east);
+
+  \node[section, text=fgOrange] at (412,0) {RESULTS};
+  \node[result] (annot) at (476,-42) {\textbf{Labeled annotations}\\[0.5mm] {\fontsize{18}{22}\selectfont label $\cdot$ confidence $\cdot$ cited evidence}};
+  \node[result] (summary) at (476,-96) {\textbf{Synthesized results}\\[0.5mm] {\fontsize{18}{22}\selectfont summary $\cdot$ annotations by label}};
+  \node[tag] at (annot.north west) {B};
+  \node[tag] at (summary.north west) {C};
+
+  \draw[outflow] (sbn.east) to[out=0, in=180] node[note, above, sloped, pos=0.45] {streamed live} (annot.west);
+  \draw[outflow] (synth.east) to[out=0, in=180] (summary.west);
+\end{tikzpicture}
