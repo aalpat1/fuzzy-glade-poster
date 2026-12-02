@@ -63,17 +63,17 @@
 \begin{tcolorbox}[enhanced, colback=fgGreen, colframe=fgGreen, arc=5mm,
   left=12mm, right=12mm, top=6mm, bottom=6mm, before skip=0pt, after skip=5mm]
   \color{white}
-  \begin{minipage}[c]{0.7\linewidth}
-    {\fontsize{78}{84}\selectfont\bfseries Fuzzy Glade}
-  \end{minipage}\hfill
-  \begin{minipage}[c]{0.28\linewidth}\raggedleft
-    \tikz\node[fill=white, rounded corners=3mm, inner xsep=5mm, inner ysep=3mm]
-      {\includegraphics[height=24mm]{figures/neurips_logo.pdf}};
-  \end{minipage}
-  \par\vspace{1mm}
+  \begin{minipage}[c]{\dimexpr\linewidth-50mm\relax}
+  {\fontsize{78}{84}\selectfont\bfseries Fuzzy Glade}\par\vspace{1mm}
   {\fontsize{37}{44}\selectfont Evidence-Grounded, Agent-Guided Analysis of Agent Trajectories at Scale}\par\vspace{4mm}
   {\fontsize{29}{36}\selectfont\bfseries Aalhad Patankar \quad Brian Fitzgerald \quad Alex Zelenka Martin \quad Ilya Kochik \quad Manuel M\'arquez Calvet}\par\vspace{2mm}
   {\fontsize{22}{28}\selectfont Work done at Poolside $\cdot$ aalhad.patankar@gmail.com \hfill 1st Workshop on Interpreting Agent Behavior (IAB) $\cdot$ NeurIPS 2026}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{46mm}\raggedleft
+    \tikz\node[fill=white, rounded corners=3mm, inner sep=3mm, align=center, text=fgInk]
+      {\qrcode[height=34mm]{https://openreview.net/forum?id=T5eFjiJiuu}\\[1mm]
+       {\tinysize\color{fgMuted} Read the paper}};
+  \end{minipage}
 \end{tcolorbox}
 
 % ---------------------------------------------------------------- motivation + what it is
@@ -104,22 +104,22 @@
 
 % ---------------------------------------------------------------- how it works + the application
 \begin{block}{How it works}
-  {\centering\resizebox{0.85\linewidth}{!}{\input{workflow.tex}}\par}
+  {\centering\resizebox{0.8\linewidth}{!}{\input{workflow.tex}}\par}
   \par\vspace{3mm}
   {\smallsize \hl{A planner agent} probes the data, writes a rubric and selects review units. \hl{Annotator agents}, each in its own sandboxed Harbor trial, label one unit against the rubric and cite their evidence; annotations stream into the app as they finish. \hl{A synthesizer agent} then consolidates them into a dataset-level answer.}
   \par\vspace{5mm}
   \begin{minipage}[t]{0.25\linewidth}\vspace{0pt}
-    \shot{figures/new_analysis.png}{80mm}{A}
+    \shot{figures/new_analysis.png}{72mm}{A}
     \par\vspace{2mm}
     {\tinysize \textbf{New analysis:} goal, open or closed labels, sources, and per-phase agents.}
   \end{minipage}\hfill
   \begin{minipage}[t]{0.42\linewidth}\vspace{0pt}
-    \shot{figures/evidence_view.png}{80mm}{B}
+    \shot{figures/evidence_view.png}{72mm}{B}
     \par\vspace{2mm}
     {\tinysize \textbf{Result viewer:} each result displays the annotator's judgment alongside the source trajectory highlighted with the evidence span. }
   \end{minipage}\hfill
   \begin{minipage}[t]{0.25\linewidth}\vspace{0pt}
-    \shot{figures/results_view.png}{80mm}{C}
+    \shot{figures/results_view.png}{72mm}{C}
     \par\vspace{2mm}
     {\tinysize \textbf{Results:} summary and annotations by label, shareable by URL or standalone HTML artifacts.}
   \end{minipage}
@@ -151,7 +151,7 @@
     \par\vspace{6mm}
     {\centering\stat{111}{trajectories}\hfill\stat{44}{reward hacking}\hfill\stat{6}{benchmarks}\par}
   \end{minipage}\hfill
-  \begin{minipage}[t]{0.445\linewidth}\vspace{0pt}
+  \begin{minipage}[t]{0.47\linewidth}\vspace{0pt}
     \subhead{Label discovery}
     {\smallsize Given only the goal, one GPT-5.6 Sol run using Fuzzy Glade produced labels that match the ground-truth categories.}
     \par\vspace{3mm}
@@ -171,7 +171,7 @@
       \textbf{\color{fgOrange}From finding to fix.} Fuzzy Glade also surfaced the gaps being exploited. A sandbox migration had routed pip through CodeArtifact, bypassing the pypi.org block; removing \texttt{PIP\_INDEX\_URL} restored it.
     \end{inset}
   \end{minipage}\hfill
-  \begin{minipage}[t]{0.225\linewidth}\vspace{0pt}
+  \begin{minipage}[t]{0.2\linewidth}\vspace{0pt}
     \subhead{Label fidelity}
     \includegraphics[width=\linewidth]{figures/label_fidelity.pdf}
     \par\vspace{1mm}
@@ -190,17 +190,12 @@
   \end{itemize}
 \end{block}
 \begin{block}[fontupper=\smallsize]{Takeaways and next steps}
-  \begin{minipage}[t]{0.70\linewidth}\vspace{0pt}
-    \begin{itemize}
-      \item Evidence-cited, portable results make agent analysis \textbf{reviewable and shareable}.
-      \item Phase contracts and sandboxed fan-out turn ad-hoc review into \textbf{reproducible infrastructure}.
-      \item \textbf{Next:} multi-cycle plan--probe--annotate analyses, and standards for comparable findings.
-    \end{itemize}
-  \end{minipage}\hfill
-  \begin{minipage}[t]{0.27\linewidth}\vspace{0pt}\centering
-    {\color{fgInk}\qrcode[height=30mm]{https://openreview.net/forum?id=T5eFjiJiuu}}\par\vspace{2mm}
-    {\tinysize\color{fgMuted} Paper on OpenReview}
-  \end{minipage}
+  \begin{itemize}
+    \item Fuzzy Glade answers high level, ``fuzzy'' questions on agent rollouts with an evidence annotated, structured agentic analysis
+    \item Pluggable sources, agents and environments meet your data where it lives, and sandboxed fan-out makes \textbf{very large-scale} trajectory analysis easy.
+    \item Standardized contracts and methodology make results \textbf{shareable} and analyses \textbf{repeatable} on new data.
+    \item \textbf{Next:} multi-cycle plan--probe--annotate loops for complex, iterative analyses, and agents that operate Fuzzy Glade for \textbf{longer-horizon} investigations.
+  \end{itemize}
 \end{block}
 \end{tcbraster}
 
