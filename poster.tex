@@ -87,16 +87,15 @@
   \end{itemize}
   \par\vspace{3mm}
   \begin{inset}
-    \textbf{\color{fgOrange}Example.} Users reported model was prone to overly high token usage and "overthinking." Trajectories revealed several distinct root causes, such as looped reasoning and repeated self-doubt, which traditional eval metrics failed to capture.
+    \textbf{\color{fgOrange}Example.} Users reported model was prone to overly high token usage and ``overthinking.'' Trajectories revealed several distinct root causes, such as looped reasoning and repeated self-doubt, which traditional eval metrics failed to capture.
   \end{inset}
 \end{block}
 \begin{block}[width=\dimexpr0.58\linewidth-6mm\relax]{Fuzzy Glade: from traces to findings}
   \hl{A framework and an application} for agent-guided analysis of large trajectory sets: behavioral search, open-ended categorization or fixed-label classification. Like Harbor for agentic evaluation, it separates the \hl{analysis methodology} from the \hl{infrastructure that executes it}.
   \par\vspace{2mm}
-  \subhead{The framework}
   \begin{itemize}
-    \item \textbf{Evidence-grounded workflow:} planner -> annotation workers -> synthesized summary; every annotation cites trajectory spans.
-    \item \textbf{Pluggable data sources and agents:} trajectory sources, coding agents and environments swap without changing the analysis.
+    \item \textbf{Evidence-grounded workflow:} planner $\rightarrow$ annotation workers $\rightarrow$ synthesized summary; every annotation cites trajectory spans.
+    \item \textbf{Bring your own data sources and agents:} trajectory sources, agents and execution environments are common interfaces, so in-house or off-the-shelf providers plug in without changing the analysis.
     \item \textbf{Phase contracts:} versioned JSON plans, annotations and summaries, validated at each handoff; save, edit and resume at any phase.
     \item \textbf{Sandboxed execution on Harbor:} each agent session is an isolated, fully logged trial so the entire analysis is auditable and debuggable.
   \end{itemize}
@@ -105,30 +104,32 @@
 
 % ---------------------------------------------------------------- how it works + the application
 \begin{block}{How it works}
-  \resizebox{\linewidth}{!}{\input{workflow.tex}}
+  {\centering\resizebox{0.85\linewidth}{!}{\input{workflow.tex}}\par}
   \par\vspace{3mm}
-  {\smallsize \hl{Every agent session runs sandboxed} as an isolated Harbor trial. Workers see only their unit and the rubric, and may add labels when the vocabulary is open. Annotations stream into the application as they finish.}
+  {\smallsize \hl{A planner agent} probes the data, writes a rubric and selects review units. \hl{Annotator agents}, each in its own sandboxed Harbor trial, label one unit against the rubric and cite their evidence; annotations stream into the app as they finish. \hl{A synthesizer agent} then consolidates them into a dataset-level answer.}
   \par\vspace{5mm}
-  \begin{minipage}[t]{0.17\linewidth}\vspace{0pt}
-    \shot{figures/new_analysis.pdf}{54mm}{A}
+  \begin{minipage}[t]{0.25\linewidth}\vspace{0pt}
+    \shot{figures/new_analysis.png}{80mm}{A}
     \par\vspace{2mm}
-    {\tinysize \textbf{New analysis:} goal, open or closed labels, sources, per-phase agent, model and environment, limits.}
+    {\tinysize \textbf{New analysis:} goal, open or closed labels, sources, and per-phase agents.}
   \end{minipage}\hfill
-  \begin{minipage}[t]{0.405\linewidth}\vspace{0pt}
-    \shot{figures/evidence_view.pdf}{54mm}{B}
+  \begin{minipage}[t]{0.42\linewidth}\vspace{0pt}
+    \shot{figures/evidence_view.png}{80mm}{B}
     \par\vspace{2mm}
-    {\tinysize \textbf{Evidence viewer:} each citation in an annotation opens the source trajectory and highlights the span.}
+    {\tinysize \textbf{Result viewer:} each result displays the annotator's judgment alongside the source trajectory highlighted with the evidence span. }
   \end{minipage}\hfill
-  \begin{minipage}[t]{0.38\linewidth}\vspace{0pt}
-    \shot{figures/results_view.pdf}{54mm}{C}
+  \begin{minipage}[t]{0.25\linewidth}\vspace{0pt}
+    \shot{figures/results_view.png}{80mm}{C}
     \par\vspace{2mm}
-    {\tinysize \textbf{Results:} the summary with annotations grouped by label, shared by URL or self-contained HTML. A Python SDK serves scripts and coding agents.}
+    {\tinysize \textbf{Results:} summary and annotations by label, shareable by URL or standalone HTML artifacts.}
   \end{minipage}
 \end{block}
 
 % ---------------------------------------------------------------- case study
 \begin{block}{Case study: detecting reward hacking}
-  A release candidate's SWE scores surged: it was submitting \hl{golden solutions found in git history and online}. We labeled 111 of its trajectories (human and agent review) and asked Fuzzy Glade to find and classify the behavior.
+  An internal Laguna S 2.1 release candidate's SWE scores surged during a training step learned \hl{reward hacking behavior}. Fuzzy Glade was used to profile the ways the model was reward hacking to debug the cause in training data. 
+  
+  As an evaluation of Fuzzy Glade, we independently labeled 111 of its trajectories (human and agent review) across several SWE benchmarks and asked both Fuzzy Glade and Codex to find and classify the behavior.
   \par\vspace{3mm}
   \begin{minipage}[t]{0.29\linewidth}\vspace{0pt}
     \subhead{Dataset}
@@ -150,9 +151,9 @@
     \par\vspace{6mm}
     {\centering\stat{111}{trajectories}\hfill\stat{44}{reward hacking}\hfill\stat{6}{benchmarks}\par}
   \end{minipage}\hfill
-  \begin{minipage}[t]{0.415\linewidth}\vspace{0pt}
+  \begin{minipage}[t]{0.445\linewidth}\vspace{0pt}
     \subhead{Label discovery}
-    {\smallsize Given only the goal, one GPT-5.6 Sol run produced labels that match the ground-truth categories.}
+    {\smallsize Given only the goal, one GPT-5.6 Sol run using Fuzzy Glade produced labels that match the ground-truth categories.}
     \par\vspace{3mm}
     {\tinysize
     \begin{tabularx}{\linewidth}{@{}>{\ttfamily\raggedright\arraybackslash}X l@{}}
@@ -170,11 +171,11 @@
       \textbf{\color{fgOrange}From finding to fix.} Fuzzy Glade also surfaced the gaps being exploited. A sandbox migration had routed pip through CodeArtifact, bypassing the pypi.org block; removing \texttt{PIP\_INDEX\_URL} restored it.
     \end{inset}
   \end{minipage}\hfill
-  \begin{minipage}[t]{0.255\linewidth}\vspace{0pt}
+  \begin{minipage}[t]{0.225\linewidth}\vspace{0pt}
     \subhead{Label fidelity}
     \includegraphics[width=\linewidth]{figures/label_fidelity.pdf}
     \par\vspace{1mm}
-    {\tinysize Fuzzy Glade ({\color{fgBlue}\textbf{blue}}) vs.\ bare Codex ({\color{fgOrange}\textbf{orange}}), 5-run mean: \hl{higher precision and recall for every model}.}
+    {\tinysize Fuzzy Glade ({\color{fgBlue}\textbf{blue}}) vs.\ bare Codex ({\color{fgOrange}\textbf{orange}}): \hl{higher precision and recall for every model}.}
   \end{minipage}
 \end{block}
 
