@@ -127,9 +127,9 @@
 
 % ---------------------------------------------------------------- case study
 \begin{block}{Case study: detecting reward hacking}
-  An internal Laguna S 2.1 release candidate's SWE scores surged during a training step learned \hl{reward hacking behavior}. Fuzzy Glade was used to profile the ways the model was reward hacking to debug the cause in training data. 
+  An internal Laguna S 2.1 release candidate's SWE scores surged during a training step, indicating learned \hl{reward hacking behavior}. Fuzzy Glade was used to profile and help mitigate the the different types of reward hacks in evaluation and RL runs.
   
-  As an evaluation of Fuzzy Glade, we independently labeled 111 of its trajectories (human and agent review) across several SWE benchmarks and asked both Fuzzy Glade and Codex to find and classify the behavior.
+  As an evaluation of Fuzzy Glade, we independently labeled 111 trajectories (human and agent review) across several SWE benchmarks with and without reward hacking and asked both Fuzzy Glade and Codex to find and classify the behavior.
   \par\vspace{3mm}
   \begin{minipage}[t]{0.29\linewidth}\vspace{0pt}
     \subhead{Dataset}
